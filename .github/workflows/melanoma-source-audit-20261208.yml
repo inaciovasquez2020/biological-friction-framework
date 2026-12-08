@@ -1,0 +1,16 @@
+name: Melanoma GEO source preflight
+on:
+  push:
+    branches: [research/melanoma-source-audit-20261208]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python research/melanoma/external-source-audit-2026-12-08/verify.py
