@@ -1,0 +1,29 @@
+name: Melanoma processed payload feasibility
+on:
+  push:
+    branches: [research/melanoma-source-audit-20261208]
+permissions:
+  contents: read
+jobs:
+  payload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bounded official processed RDS download and schema audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v Rscript
+          OUT="$(mktemp -d)"
+          trap 'rm -rf "$OUT"' EXIT
+          URL="https://ftp.ncbi.nlm.nih.gov/geo/series/GSE300nnn/GSE300793/suppl/GSE300793_all_expression_data_withlast.rds"
+          curl --fail --silent --show-error --location --max-redirs 2 --connect-timeout 10 --max-time 45 --max-filesize 67108864 "$URL" -o "$OUT/data.rds"
+          test "$(wc -c < "$OUT/data.rds")" -le 67108864
+          sha256sum "$OUT/data.rds" | awk '{print "PROCESSED_RDS_SHA256", $1}'
+          (ulimit -v 2097152; timeout 60 Rscript --vanilla research/melanoma/external-source-audit-2026-12-08/inspect_rds.R "$OUT/data.rds")
+      - name: Bounded public TPM file and aggregate marker mapping
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/melanoma/external-source-audit-2026-12-08/inspect_tpm.py
