@@ -26,8 +26,8 @@ inspect <- function(m, tag) {
   }
   cat("MARKER_MAPPING_NOT_ESTABLISHED",tag,"\n")
 }
-if (is.matrix(x)||is.data.frame(x)) inspect(x,"root")
-else if (is.list(x) && !is.object(x)) {
+if (is.matrix(x)||is.data.frame(x)) { inspect(x,"root")
+} else if (is.list(x) && !is.object(x)) {
   cat("PLAIN_LIST_LENGTH",length(x),"\n")
   stopifnot(length(x)<=200L)
   for(i in seq_along(x)) inspect(x[[i]],paste0("element_",i))
