@@ -7,9 +7,17 @@ permissions:
 jobs:
   payload:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
+      - name: Install native R reader only if absent
+        run: |
+          set -euo pipefail
+          if ! command -v Rscript >/dev/null; then
+            sudo timeout 90 apt-get update -qq
+            sudo timeout 150 apt-get install -y --no-install-recommends r-base-core
+          fi
+          Rscript --version
       - name: Bounded official processed RDS download and schema audit
         shell: bash
         run: |
@@ -22,6 +30,11 @@ jobs:
           test "$(wc -c < "$OUT/data.rds")" -le 67108864
           sha256sum "$OUT/data.rds" | awk '{print "PROCESSED_RDS_SHA256", $1}'
           (ulimit -v 2097152; timeout 60 Rscript --vanilla research/melanoma/external-source-audit-2026-12-08/inspect_rds.R "$OUT/data.rds")
+  tpm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
       - name: Bounded public TPM file and aggregate marker mapping
         shell: bash
         run: |
