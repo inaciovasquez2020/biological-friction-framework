@@ -119,8 +119,8 @@ theorem generator_flip_current {n : ℕ} (X : RingModel n) :
 
 theorem ring_semigroup_return_even {n : ℕ} (X : RingModel n) (t : ℝ)
     (i : Fin (n+3)) :
-    exp (t • (generator (flipCurrent X) : Matrix (Fin (n+3)) (Fin (n+3)) ℝ)) i i =
-      exp (t • (generator X : Matrix (Fin (n+3)) (Fin (n+3)) ℝ)) i i := by
+    exp (𝔸 := Matrix (Fin (n+3)) (Fin (n+3)) ℝ) (t • generator (flipCurrent X)) i i =
+      exp (𝔸 := Matrix (Fin (n+3)) (Fin (n+3)) ℝ) (t • generator X) i i := by
   rw [generator_flip_current]
   exact semigroup_return_invariant X.p (fun i => ne_of_gt (X.p_pos i)) (generator X) t i
 
