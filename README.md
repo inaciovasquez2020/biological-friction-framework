@@ -1,5 +1,16 @@
 # biological-friction-framework
 
+## Scoped Lean verification — 17 December 2026
+
+**LEAN_VERIFIED (7 new theorem declarations, scoped certificate).** For a finite ring generator with strictly positive stationary weights, current-sign reversal is the weighted transposed generator. Matrix exponential respects this reversal; its diagonal transition entries are unchanged at every real time (in particular at nonnegative physical times).
+
+- [Exact audited Lean source](https://github.com/inaciovasquez2020/biological-friction-framework/blob/a3eb6b981edb4a8a011ad7f48919145677e20428/proofs/web-audit-semigroup-20261217/WeightedTimeReversal.lean.inc) · [GitHub Actions compiler and axiom receipt](https://github.com/inaciovasquez2020/biological-friction-framework/actions/runs/50027156196) · [Merged PR #123](https://github.com/inaciovasquez2020/biological-friction-framework/pull/123).
+- Verified proof revision: `a3eb6b981edb4a8a011ad7f48919145677e20428`; merge commit: `bffc198120ae930618832987ee658408bcedc807`. The merged tree matches the audited proof tree.
+- 48/48 audited (7 new and 41 existing declarations). Permitted axioms only: `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`. Verification ran in GitHub CI, not a fresh Mac replay.
+- Audited declarations (namespace `BFF.HiddenDissipation`): `weightedReverse_apply`, `exp_weighted_reverse`, `weightedReverse_smul`, `weightedReverse_diag`, `semigroup_return_invariant`, `generator_flip_current`, `ring_semigroup_return_even`.
+
+**Boundary:** This is a scoped theorem about the specified ring model; not a proof of empirical applicability, semigroup differentiation, clinical benefit or the identification of general noisy biological systems. Independent novelty and peer review are not established. This scoped result does not promote the repository-wide claim status.
+
 A reference repository for the Biological Friction Framework.
 
 ## Scope
