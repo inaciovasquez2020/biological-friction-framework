@@ -1,0 +1,67 @@
+name: Web audit matrix time reversal scoped Lean certificate
+
+on:
+  push:
+    branches: [research/lean-semigroup-reversal-20261217]
+    paths:
+      - 'proofs/web-audit-semigroup-20261217/**'
+      - '.github/workflows/web-audit-semigroup-20261217.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  scoped-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs/hidden-dissipation/receipt
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Compile actual ring certificate and semigroup bridge
+        shell: bash
+        working-directory: proofs/hidden-dissipation/receipt
+        run: |
+          set -euo pipefail
+          test "$(head -n 1 lean-toolchain)" = 'leanprover/lean4:v4.29.0'
+          test "$(git hash-object lake-manifest.json)" = 514d5a9e91f3f7a43b161ef5521ad4abb65025db
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 69cbc416b3f58ba11e331db067644d0508e78341
+          base=HiddenDissipation.lean
+          ext=../../web-audit-semigroup-20261217/WeightedTimeReversal.lean.inc
+          test "$(git hash-object "$base")" = dc63a6a8008bab6b36dac3afec7c2af525e3d720
+          out="$RUNNER_TEMP/matrix-reversal"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/HEAD.txt"
+          sha256sum "$base" "$ext" > "$out/SHA256SUMS"
+          printf '%s\n' 'import Mathlib.Analysis.Normed.Algebra.MatrixExponential' > "$out/Combined.lean"
+          cat "$base" "$ext" >> "$out/Combined.lean"
+          lake env lean "$out/Combined.lean" 2>&1 | tee "$out/LEAN.log"
+          python3 - "$out/LEAN.log" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {"BFF.HiddenDissipation." + n for n in ["flux_identities","flux_positive","stationary_balance","holding_rate_invariant","pathPotential_step","path_gauge_collision","force_nonneg","force_mono","dissipation_even","dissipation_zero","dissipation_range","hidden_dissipation_minimax","ringPrev_next","ringNext_prev","ringNeighbors_distinct","rates_positive","fwdFlux_eq","revFlux_eq","traffic_eq","exitRate_eq","edgeForce_eq","stationary_balance_ring","generator_row_sum","generator_offdiag","generator_diag","generator_stationary","entropyProduction_eq","detailedBalance_iff","entropyProduction_pos","localGaugeEq_all","sameObservation_fixed","ring_observation_minimax","equilibrium_driven_collision","returnCurvature_expansion","curvatureWeight_pos","returnCurvature_eq","current_sq_recover","entropy_identified_by_curvature","mode_recover","mode_identifiable","mode_zero_invisible","weightedReverse_apply","exp_weighted_reverse","weightedReverse_smul","weightedReverse_diag","semigroup_return_invariant","generator_flip_current","ring_semigroup_return_even"]}
+          found = {}
+          for name, axioms in re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log):
+              assert name not in found
+              found[name] = {s.strip() for s in axioms.split(",") if s.strip()}
+          for name in re.findall(r"'([^']+)' does not depend on any axioms", log):
+              assert name not in found
+              found[name] = set()
+          assert set(found) == expected, (set(found),expected)
+          assert all(a <= allowed for a in found.values()), found
+          print("AXIOM_AUDIT_PASS_48_OF_48")
+          PY
+          git diff --exit-code -- lake-manifest.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semigroup-reversal-receipts
+          path: ${{ runner.temp }}/matrix-reversal/
+          if-no-files-found: warn
